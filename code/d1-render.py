@@ -1,10 +1,11 @@
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import os, glob
 W,H=720,1280; FPS=24
-BASE=os.path.expanduser('~/workspace/video-editor')
-WORK=os.path.expanduser('~/workspace/proactivity/d4-v7')
-SANS=os.path.join(BASE,'fonts/overused-grotesk/fonts/ttf/OverusedGrotesk-SemiBold.ttf')
-SERIF=os.path.join(BASE,'fonts/libre-caslon-condensed/fonts/ttf/LibreCaslonCondensed-BoldItalic.ttf')
+REPO=os.environ.get('KATALOG_REPO') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE=REPO
+WORK=os.path.join(REPO,'assets')
+SANS=os.path.join(BASE,'fonts','OverusedGrotesk-SemiBold.ttf')
+SERIF=os.path.join(BASE,'fonts','LibreCaslonCondensed-BoldItalic.ttf')
 ORANGE=(194,69,45)
 def clamp01(v): return max(0.,min(1.,v))
 def ease(t): t=clamp01(t); return t*t*(3-2*t)
@@ -20,11 +21,11 @@ def gif_frames(p):
             out.append(fr); g.seek(g.tell()+1)
     except EOFError: pass
     return out
-icons={k:gif_frames(os.path.join(BASE,f'analysis/d4-recreate/icons/{k}.gif')) for k in ['clock','briefcase','growth','resilience','reading']}
-files=sorted(glob.glob(os.path.join(WORK,'frames/f*.jpg')))
+icons={k:gif_frames(os.path.join(BASE,f'assets/icons/{k}.gif')) for k in ['clock','briefcase','growth','resilience','reading']}
+files=sorted(glob.glob(os.path.join(WORK,'d1-frames/f*.jpg')))
 z=[Image.open(p).convert('RGB').resize((W,H)) for p in files]
 N=len(z)
-outdir=os.path.join(WORK,'out'); os.makedirs(outdir,exist_ok=True)
+outdir=os.path.join(REPO,'output','d1'); os.makedirs(outdir,exist_ok=True)
 def paste_icon(img,name,f,cx,cy,size,alpha=1.0):
     if size<2 or alpha<=0: return
     src=icons[name][f%len(icons[name])]; sc=size/max(src.size); fr=src.resize((max(1,int(src.size[0]*sc)),max(1,int(src.size[1]*sc))))

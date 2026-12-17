@@ -1,13 +1,15 @@
+import os
 #!/usr/bin/env python3
 """14A->S4 rebuild v6. 88 frames 720x1280 @24fps."""
 import math, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
-BASE = os.path.dirname(os.path.abspath(__file__))
+REPO=os.environ.get('KATALOG_REPO') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.path.join(REPO,'assets')
 W, H, N = 720, 1280, 88
 ORANGE = (194, 69, 45)
-FONT_SANS = os.path.expanduser('~/workspace/video-editor/fonts/overused-grotesk/fonts/ttf/OverusedGrotesk-SemiBold.ttf')
-FONT_SERIF = os.path.expanduser('~/workspace/video-editor/fonts/libre-caslon-condensed/fonts/ttf/LibreCaslonCondensed-BoldItalic.ttf')
+FONT_SANS = os.path.join(REPO,'fonts','OverusedGrotesk-SemiBold.ttf')
+FONT_SERIF = os.path.join(REPO,'fonts','LibreCaslonCondensed-BoldItalic.ttf')
 
 def clamp01(v): return max(0.0, min(1.0, v))
 def lerp(a, b, t): return a + (b - a) * t
@@ -132,7 +134,7 @@ def chest_layer(f):
         layer.alpha_composite(kw)
     return layer
 
-os.makedirs(os.path.join(BASE, '14a-rebuild'), exist_ok=True)
+os.makedirs(os.path.join(REPO,'output','14a-rebuild'), exist_ok=True)
 for f in range(N):
     bg_layer, person_layer = base_frame(f)
     canvas = Image.new('RGBA', (W, H), (0, 0, 0, 255))
@@ -148,5 +150,5 @@ for f in range(N):
     ]
     canvas.alpha_composite(text_layer(words, f))
     canvas.alpha_composite(chest_layer(f))
-    canvas.convert('RGB').save(os.path.join(BASE, '14a-rebuild', f'out{f:03d}.jpg'), quality=92)
+    canvas.convert('RGB').save(os.path.join(REPO, 'output', '14a-rebuild', f'out{f:03d}.jpg'), quality=92)
 print('done', N)

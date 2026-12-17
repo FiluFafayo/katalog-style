@@ -1,18 +1,21 @@
+import os
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 import glob,os
 import numpy as np
-ROOT='/home/hatch/workspace/video-editor'
+REPO=os.environ.get('KATALOG_REPO') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT=REPO
 W,H,N=720,1280,84; OR=(194,69,45)
-OG=f'{ROOT}/fonts/overused-grotesk/fonts/otf/OverusedGrotesk-SemiBold.otf'
-OGL=f'{ROOT}/fonts/overused-grotesk/fonts/otf/OverusedGrotesk-Light.otf'
-LC=f'{ROOT}/fonts/libre-caslon-condensed/fonts/ttf/LibreCaslonCondensed-BoldItalic.ttf'
+OG=f'{ROOT}/fonts/OverusedGrotesk-SemiBold.otf'
+OGL=f'{ROOT}/fonts/OverusedGrotesk-Light.otf'
+LC=f'{ROOT}/fonts/LibreCaslonCondensed-BoldItalic.ttf'
 def font(p,s): return ImageFont.truetype(p,int(s))
 def ease(x): return 1-(1-min(1,max(0,x)))**3
 def easeio(x):
     x=min(1,max(0,x)); return x*x*(3-2*x)
 # transparent PNG cutouts: right person overlaps left by SHAPE, not by white rectangle
-cuts=[Image.open(f'{ROOT}/analysis/n8-recreate/assets/12b-7/person-{i}.png').convert('RGBA') for i in range(1,8)]
+cuts=[Image.open(f'{ROOT}/assets/12b-7/person-{i}.png').convert('RGBA') for i in range(1,8)]
 words=['Karena','kamu','selalu','mikirin','kata','orang','lain.']
+os.makedirs(f'{ROOT}/output/12b',exist_ok=True)
 frames=[]
 for i in range(N):
     im=Image.new('RGB',(W,H),(250,250,250)); d=ImageDraw.Draw(im)
@@ -76,10 +79,10 @@ for i in range(N):
         d.text((56,940),line1,font=font(OGL,46),fill=(255,255,255))
         if line2: d.text((56,1000),line2,font=font(LC,64),fill=OR)
     if i==N-1: im=Image.blend(im,Image.new('RGB',(W,H),(180,30,20)),0.45)
-    frames.append(im); im.save(f'{ROOT}/analysis/n8-recreate/12b-baru/out{i:03d}.jpg',quality=92)
-refs=sorted(glob.glob(f'{ROOT}/analysis/n8-recreate/12b-baru/ref/ref*.jpg'))[:N]
-# refs were deleted with rebuild; re-extract fallback handled outside
-fb=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',22); sheets=[]
+    frames.append(im); im.save(f'{ROOT}/output/12b/out{i:03d}.jpg',quality=92)
+refs=sorted(glob.glob(f'{ROOT}/assets/12b-ref/ref*.jpg'))[:N]
+_dejavu='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+fb=ImageFont.truetype(_dejavu if os.path.exists(_dejavu) else OG,22); sheets=[]
 for r,im in zip(refs,frames):
     sheet=Image.new('RGB',(720,676),(20,20,20)); d=ImageDraw.Draw(sheet)
     sheet.paste(Image.open(r).resize((360,640)),(0,0)); sheet.paste(im.resize((360,640)),(360,0))
@@ -87,6 +90,6 @@ for r,im in zip(refs,frames):
     d.rectangle([360,640,720,676],fill=OR); d.text((370,646),'REBUILD 12B-S9 BARU',font=fb,fill='white')
     sheets.append(sheet)
 if sheets:
-    sheets[0].save(f'{ROOT}/analysis/n8-recreate/12b-baru/side-by-side.gif',save_all=True,append_images=sheets[1:],duration=42,loop=0,optimize=True)
-    sheets[70].save(f'{ROOT}/analysis/n8-recreate/12b-baru/check-70.jpg',quality=90)
+    sheets[0].save(f'{ROOT}/output/12b/side-by-side.gif',save_all=True,append_images=sheets[1:],duration=42,loop=0,optimize=True)
+    sheets[70].save(f'{ROOT}/output/12b/check-70.jpg',quality=90)
 print(len(refs))

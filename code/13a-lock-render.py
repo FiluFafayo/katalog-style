@@ -21,9 +21,10 @@ SW, SH = W + 2 * PADX, H + 2 * PADY
 ORANGE = (194, 69, 45)
 WHITE = (255, 255, 255)
 N = 38
-FB = '/home/hatch/workspace/video-editor/fonts/libre-caslon-condensed/fonts/ttf/LibreCaslonCondensed-BoldItalic.ttf'
-FO = '/home/hatch/workspace/video-editor/fonts/overused-grotesk/fonts/ttf/OverusedGrotesk-SemiBold.ttf'
-BASE = '/home/hatch/workspace/video-editor/analysis/n8-recreate'
+REPO=os.environ.get('KATALOG_REPO') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FB = os.path.join(REPO,'fonts','LibreCaslonCondensed-BoldItalic.ttf')
+FO = os.path.join(REPO,'fonts','OverusedGrotesk-SemiBold.ttf')
+BASE = os.path.join(REPO,'assets')
 
 DY576 = [0,34,35,37,41,46,51,54,57,59,61,62,64,64,65,66,66,67,67,67,67,67,
          64,55,45,35,28,22,17,13,10,7,5,3,2,1,0,0]
@@ -183,7 +184,7 @@ def footage_and_person(f):
     person.putalpha(Image.fromarray(marr))
     return bg, person
 
-os.makedirs(f'{BASE}/13a-rebuild', exist_ok=True)
+os.makedirs(f'{REPO}/output/13a-rebuild', exist_ok=True)
 for f in range(N):
     bg, person = footage_and_person(f)
     scene = bg
@@ -211,6 +212,6 @@ for f in range(N):
     dx = round(DX576[f] * 1.25); dy = round(DY576[f] * 1.25)
     left = PADX - dx; top = PADY - dy
     frame = scene.crop((left, top, left + W, top + H)).convert('RGB')
-    frame.save(f'{BASE}/13a-rebuild/out{f:03d}.jpg', quality=92)
+    frame.save(f'{REPO}/output/13a-rebuild/out{f:03d}.jpg', quality=92)
     print(f'f{f} dy={dy} states={ {k: round(v[0],2) for k,v in states.items()} }')
 print('done', N, 'frames')

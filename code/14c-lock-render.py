@@ -1,14 +1,16 @@
+import os
 #!/usr/bin/env python3
 """14C->S9 rebuild v20. 130 frames 720x1280 @24fps. Icons mata/telinga/mulut."""
 import math, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
-BASE = os.path.dirname(os.path.abspath(__file__))
+REPO=os.environ.get('KATALOG_REPO') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.path.join(REPO,'assets')
 W, H, N = 720, 1280, 130
 ORANGE = (194, 69, 45)
-FONT_SANS = os.path.expanduser('~/workspace/video-editor/fonts/overused-grotesk/fonts/ttf/OverusedGrotesk-SemiBold.ttf')
-FONT_SERIF = os.path.expanduser('~/workspace/video-editor/fonts/libre-caslon-condensed/fonts/ttf/LibreCaslonCondensed-BoldItalic.ttf')
-FONT_HOOK = os.path.expanduser('~/workspace/video-editor/fonts/neue-soviet/Neue_soviet.ttf')
+FONT_SANS = os.path.join(REPO,'fonts','OverusedGrotesk-SemiBold.ttf')
+FONT_SERIF = os.path.join(REPO,'fonts','LibreCaslonCondensed-BoldItalic.ttf')
+FONT_HOOK = os.path.join(REPO,'fonts','Neue_soviet.ttf')
 
 def clamp01(v): return max(0.0, min(1.0, v))
 def lerp(a, b, t): return a + (b - a) * t
@@ -148,8 +150,8 @@ def phase2(f):
         canvas.alpha_composite(tile, (centers[i]-size//2, 305-size//2))
     return canvas
 
-os.makedirs(os.path.join(BASE, '14c-rebuild'), exist_ok=True)
+os.makedirs(os.path.join(REPO,'output','14c-rebuild'), exist_ok=True)
 for f in range(N):
     canvas = phase1(f) if f < 25 else phase2(f)
-    canvas.convert('RGB').save(os.path.join(BASE, '14c-rebuild', f'out{f:03d}.jpg'), quality=92)
+    canvas.convert('RGB').save(os.path.join(REPO, 'output', '14c-rebuild', f'out{f:03d}.jpg'), quality=92)
 print('done', N)

@@ -38,8 +38,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 W, H = 720, 1280
 N = 51
-OUT = '12e-rebuild'
-FONT_DIR = '/home/hatch/workspace/video-editor/fonts/overused-grotesk/fonts/ttf/'
+OUT = os.path.join(os.environ.get('KATALOG_REPO') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'output','12e')
+os.makedirs(OUT,exist_ok=True)
+REPO=os.environ.get('KATALOG_REPO') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FONT_DIR = os.path.join(REPO,'fonts')+'/'
 BOLD = ImageFont.truetype(FONT_DIR + 'OverusedGrotesk-Bold.ttf', 50)
 ROMAN = ImageFont.truetype(FONT_DIR + 'OverusedGrotesk-Roman.ttf', 38)
 MED = ImageFont.truetype(FONT_DIR + 'OverusedGrotesk-Medium.ttf', 40)
@@ -282,7 +284,7 @@ for i in range(N):
     # 250->296); adding the old 0.845->1.0 render scale on top would
     # double it to ~37%.
     s = 0.85
-    fig = key_frame(f'{OUT}/asset{i + 1:03d}.jpg')
+    fig = key_frame(os.path.join(REPO,'assets','12e',f'asset{i + 1:03d}.jpg'))
     fig = fig.resize((int(720 * s), int(1280 * s)), Image.LANCZOS)
     px = int(ANCHOR_CANVAS[0] - ANCHOR_ASSET[0] * s)
     py = int(ANCHOR_CANVAS[1] - ANCHOR_ASSET[1] * s)

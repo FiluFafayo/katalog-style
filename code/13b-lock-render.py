@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """13B->S4 rebuild v10 (2026-12-13).
 Reference src f38-f84 = 47 frames. Lead 'Hidup disetir orang lain',
@@ -8,13 +9,14 @@ outline diamond grows, X fill arms grow stepped, keyword fade/deblur.
 import math, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
-BASE = os.path.dirname(os.path.abspath(__file__))
+REPO=os.environ.get('KATALOG_REPO') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.path.join(REPO,'assets')
 W, H = 720, 1280
 ORANGE = (194, 69, 45)
 DARK = (20, 20, 20)
-LEAD_FONT = os.path.expanduser('~/workspace/video-editor/fonts/overused-grotesk/fonts/ttf/OverusedGrotesk-SemiBold.ttf')
-KW_FONT = os.path.expanduser('~/workspace/video-editor/fonts/libre-caslon-condensed/fonts/ttf/LibreCaslonCondensed-BoldItalic.ttf')
-OUT = os.path.join(BASE, '13b-rebuild')
+LEAD_FONT = os.path.join(REPO,'fonts','OverusedGrotesk-SemiBold.ttf')
+KW_FONT = os.path.join(REPO,'fonts','LibreCaslonCondensed-BoldItalic.ttf')
+OUT = os.path.join(REPO,'output','13b-rebuild')
 os.makedirs(OUT, exist_ok=True)
 
 def stepped(f):

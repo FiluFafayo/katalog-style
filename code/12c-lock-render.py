@@ -23,9 +23,10 @@ old flip left white text floating above the empty pill mid-switch.
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 import os, subprocess
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(BASE, '12c-rebuild')
-FONTS = os.path.expanduser('~/workspace/video-editor/fonts/overused-grotesk/fonts/ttf')
+REPO=os.environ.get('KATALOG_REPO') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.path.join(REPO,'assets')
+OUT = os.path.join(REPO,'output','12c-rebuild')
+FONTS = os.path.join(REPO,'fonts')
 ORANGE = (194, 69, 45)
 W, H = 720, 1280
 N = 72
@@ -43,7 +44,7 @@ def extract(clip, name, count, start=0):
     last = os.path.join(d, 'f%03d.jpg' % count)
     if not os.path.exists(last):
         subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(start), '-i',
-                        os.path.join(BASE, 'assets/12c', clip),
+                        os.path.join(BASE, '12c', clip),
                         '-vf', 'fps=24,scale=720:1280', '-frames:v', str(count),
                         os.path.join(d, 'f%03d.jpg'), '-y'], check=True)
     return [Image.open(os.path.join(d, 'f%03d.jpg' % (k + 1))) for k in range(count)]
